@@ -12,14 +12,12 @@ import type { GenerateResponse, Kind } from "@/lib/schema";
 import {
   AlertIcon,
   ArrowIcon,
+  AsteriskIcon,
   CheckIcon,
-  ClockIcon,
   CopyIcon,
   FilmIcon,
-  MoonIcon,
   RefreshIcon,
   SongIcon,
-  SparkleIcon,
 } from "./icons";
 
 const VIBES = ["dreamy", "gritty", "upbeat", "melancholic", "cinematic", "lo-fi", "nostalgic"];
@@ -54,10 +52,10 @@ const EXAMPLES: Example[] = [
 ];
 
 const STATUS_MESSAGES = [
-  "Reading the room…",
-  "Tuning the hook…",
-  "Cutting the trailer…",
-  "Writing the credits…",
+  "Drafting titles",
+  "Writing the description",
+  "Picking hashtags",
+  "Setting the type",
 ];
 
 const HISTORY_KEY = "idea-machine:history:v1";
@@ -257,7 +255,7 @@ export default function IdeaMachine() {
       setResult(nextResult);
       remember(nextResult);
 
-      if (window.matchMedia("(max-width: 980px)").matches) {
+      if (window.matchMedia("(max-width: 900px)").matches) {
         window.requestAnimationFrame(() => {
           resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
@@ -292,7 +290,7 @@ export default function IdeaMachine() {
   function applyExample(example: Example) {
     setForm({ kind: example.kind, topic: example.topic, vibe: example.vibe });
     setError(null);
-    if (window.matchMedia("(max-width: 980px)").matches) {
+    if (window.matchMedia("(max-width: 900px)").matches) {
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     window.requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
@@ -327,7 +325,11 @@ export default function IdeaMachine() {
   async function copyFullKit() {
     if (!result) return;
     const ok = await copyToClipboard(buildKitText(result));
-    notify(ok ? "Full release kit copied — paste it into YouTube." : "Couldn't copy. Select the text and copy it manually.");
+    notify(
+      ok
+        ? "Full kit copied — paste it into YouTube."
+        : "Couldn't copy. Select the text and copy it manually.",
+    );
   }
 
   const topicPlaceholder =
@@ -337,175 +339,182 @@ export default function IdeaMachine() {
   const canGenerate = form.topic.trim().length >= 2 && !loading;
 
   return (
-    <div className="shell">
-      <header className="topbar">
+    <div className="page">
+      <header className="masthead">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <MoonIcon width={18} height={18} />
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">Idea Machine</span>
-            <span className="brand-sub">Release copy for songs &amp; short films</span>
-          </span>
+          <AsteriskIcon className="brand-mark" width={20} height={20} />
+          <span className="brand-name">Idea Machine</span>
         </div>
-        <span className="topbar-note">A studio tool</span>
+        <span className="masthead-meta">Studio tool — The Moon Devs</span>
       </header>
 
       <section className="hero">
-        <div className="hero-moon" aria-hidden="true" />
-        <p className="eyebrow">Song or short film → YouTube release kit</p>
         <h1>
-          From a spark to a <em>release</em>.
+          Six titles<span className="red">.</span>
+          <br />
+          One description<span className="red">.</span>
+          <br />
+          Every hashtag<span className="red">.</span>
         </h1>
-        <p className="hero-sub">
-          Type the idea behind your next piece. Get six YouTube titles, a ready-to-paste
-          description and hashtags in seconds.
+        <p className="hero-blurb">
+          A release-copy tool for songs and short films. Type the idea behind your next piece and
+          pull a ready-to-paste YouTube listing — titles, description, hashtags, even a thumbnail
+          idea. Then get back to making the thing.
         </p>
       </section>
 
       <div className="workspace">
         <form
           ref={formRef}
-          className="panel form-panel"
+          className="sheet brief"
           onSubmit={handleSubmit}
           onKeyDown={handleKeyDown}
           aria-label="Release idea"
         >
-          <div className="field">
-            <span className="field-label" id="kind-label">
-              <span className="field-num">01</span> The piece
-            </span>
-            <div className="segmented" role="group" aria-labelledby="kind-label">
-              <button
-                type="button"
-                aria-pressed={form.kind === "song"}
-                onClick={() => setForm((f) => ({ ...f, kind: "song" }))}
-              >
-                <SongIcon width={16} height={16} />
-                Song
-              </button>
-              <button
-                type="button"
-                aria-pressed={form.kind === "film"}
-                onClick={() => setForm((f) => ({ ...f, kind: "film" }))}
-              >
-                <FilmIcon width={16} height={16} />
-                Short film
-              </button>
-            </div>
+          <div className="sheet-strip">
+            <span>The brief</span>
+            <span>{form.kind === "song" ? "Song" : "Short film"}</span>
           </div>
 
-          <div className="field">
-            <label className="field-label" htmlFor="topic">
-              <span className="field-num">02</span> What&apos;s it about?
-            </label>
-            <div className="textarea-wrap">
-              <textarea
-                ref={inputRef}
-                id="topic"
-                name="topic"
-                className="textarea"
-                value={form.topic}
-                onChange={(event) => setForm((f) => ({ ...f, topic: event.target.value }))}
-                placeholder={topicPlaceholder}
-                rows={4}
-                maxLength={400}
-                required
+          <div className="sheet-body">
+            <div className="field">
+              <span className="field-label" id="kind-label">
+                What are you releasing?
+              </span>
+              <div className="segmented" role="group" aria-labelledby="kind-label">
+                <button
+                  type="button"
+                  aria-pressed={form.kind === "song"}
+                  onClick={() => setForm((f) => ({ ...f, kind: "song" }))}
+                >
+                  <SongIcon width={15} height={15} />
+                  Song
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={form.kind === "film"}
+                  onClick={() => setForm((f) => ({ ...f, kind: "film" }))}
+                >
+                  <FilmIcon width={15} height={15} />
+                  Short film
+                </button>
+              </div>
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="topic">
+                What&apos;s it about?
+              </label>
+              <div className="textarea-wrap">
+                <textarea
+                  ref={inputRef}
+                  id="topic"
+                  name="topic"
+                  className="textarea"
+                  value={form.topic}
+                  onChange={(event) => setForm((f) => ({ ...f, topic: event.target.value }))}
+                  placeholder={topicPlaceholder}
+                  rows={4}
+                  maxLength={400}
+                  required
+                  autoComplete="off"
+                  spellCheck
+                  aria-describedby="topic-hint"
+                />
+                <span className="char-count" aria-hidden="true">
+                  {form.topic.length}/400
+                </span>
+              </div>
+              <p id="topic-hint" className="field-hint">
+                A lyric, a logline, a feeling. Details make sharper copy.
+              </p>
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="vibe">
+                Vibe or genre <span className="optional">Optional</span>
+              </label>
+              <input
+                id="vibe"
+                name="vibe"
+                className="text-input"
+                type="text"
+                value={form.vibe}
+                onChange={(event) => setForm((f) => ({ ...f, vibe: event.target.value }))}
+                placeholder="e.g. synthwave, warm sci-fi, folk"
+                maxLength={80}
                 autoComplete="off"
-                spellCheck
-                aria-describedby="topic-hint"
               />
-              <span className="char-count" aria-hidden="true">
-                {form.topic.length}/400
+              <div className="chip-row" aria-label="Quick vibe picks">
+                {VIBES.map((vibe) => {
+                  const active = form.vibe.trim().toLowerCase() === vibe;
+                  return (
+                    <button
+                      key={vibe}
+                      type="button"
+                      className={`chip-btn${active ? " is-active" : ""}`}
+                      aria-pressed={active}
+                      onClick={() => setForm((f) => ({ ...f, vibe: active ? "" : vibe }))}
+                    >
+                      {vibe}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {error && (
+              <div className="error-box" role="alert">
+                <AlertIcon width={15} height={15} />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button type="submit" className="generate-btn" disabled={!canGenerate}>
+              {loading ? (
+                <>
+                  <span className="spinner" aria-hidden="true" />
+                  Writing your kit…
+                </>
+              ) : (
+                <>
+                  Generate release kit
+                  <ArrowIcon width={15} height={15} />
+                </>
+              )}
+            </button>
+            <div className="form-hint">
+              <span>Takes a few seconds</span>
+              <span className="kbd-hint">
+                <kbd>⌘</kbd>
+                <span>/</span>
+                <kbd>Ctrl</kbd>
+                <span>+</span>
+                <kbd>↵</kbd>
               </span>
             </div>
-            <p id="topic-hint" className="field-hint">
-              Paste a lyric, a logline or a feeling — specifics make sharper copy.
-            </p>
-          </div>
-
-          <div className="field">
-            <label className="field-label" htmlFor="vibe">
-              <span className="field-num">03</span> Vibe or genre <span className="optional">optional</span>
-            </label>
-            <input
-              id="vibe"
-              name="vibe"
-              className="text-input"
-              type="text"
-              value={form.vibe}
-              onChange={(event) => setForm((f) => ({ ...f, vibe: event.target.value }))}
-              placeholder="e.g. dreamy synthwave, warm sci-fi"
-              maxLength={80}
-              autoComplete="off"
-            />
-            <div className="chip-row" aria-label="Quick vibe picks">
-              {VIBES.map((vibe) => {
-                const active = form.vibe.trim().toLowerCase() === vibe;
-                return (
-                  <button
-                    key={vibe}
-                    type="button"
-                    className={`chip-btn${active ? " is-active" : ""}`}
-                    aria-pressed={active}
-                    onClick={() => setForm((f) => ({ ...f, vibe: active ? "" : vibe }))}
-                  >
-                    {vibe}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {error && (
-            <div className="error-box" role="alert">
-              <AlertIcon width={16} height={16} />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <button type="submit" className="generate-btn" disabled={!canGenerate}>
-            {loading ? (
-              <>
-                <span className="spinner" aria-hidden="true" />
-                Writing your kit…
-              </>
-            ) : (
-              <>
-                <SparkleIcon width={17} height={17} />
-                Generate release kit
-              </>
-            )}
-          </button>
-          <div className="form-hint">
-            <span>Six titles, a description, hashtags.</span>
-            <span className="kbd-hint">
-              <kbd>⌘</kbd>
-              <span>/</span>
-              <kbd>Ctrl</kbd>
-              <span>+</span>
-              <kbd>↵</kbd>
-            </span>
           </div>
         </form>
 
         <section className="results-col" ref={resultsRef} aria-label="Results">
           {loading ? (
-            <LoadingPanel kind={form.kind} status={STATUS_MESSAGES[statusIndex]!} />
+            <LoadingSheet kind={form.kind} status={STATUS_MESSAGES[statusIndex]!} />
           ) : result ? (
-            <ResultPanel result={result} loading={loading} onRegenerate={() => void generate()} onCopyKit={() => void copyFullKit()} />
+            <ResultSheet
+              result={result}
+              loading={loading}
+              onRegenerate={() => void generate()}
+              onCopyKit={() => void copyFullKit()}
+            />
           ) : (
-            <EmptyPanel onPick={applyExample} />
+            <EmptySheet onPick={applyExample} />
           )}
         </section>
       </div>
 
       {history.length > 0 && (
-        <div className="recent" aria-label="Recent ideas">
-          <span className="recent-label">
-            <ClockIcon width={13} height={13} />
-            Recent
-          </span>
+        <div className="recent" aria-label="Recent drafts">
+          <span className="recent-label">Recent</span>
           <div className="recent-list">
             {history.map((item) => (
               <button
@@ -516,7 +525,7 @@ export default function IdeaMachine() {
                 title={`${item.kind === "song" ? "Song" : "Short film"}: ${item.topic}`}
               >
                 <span className="recent-kind">{item.kind === "song" ? "Song" : "Film"}</span>
-                <span className="recent-topic">{item.topic}</span>
+                {item.topic}
               </button>
             ))}
             <button type="button" className="recent-clear" onClick={clearHistory}>
@@ -527,14 +536,14 @@ export default function IdeaMachine() {
       )}
 
       <footer className="foot">
-        <span>Idea Machine — built for The Moon Devs&apos; AI-first developer task.</span>
-        <span>Next.js · one server-side API route · your AI key never reaches the browser.</span>
+        <span>Idea Machine — built by Vian Mangal for The Moon Devs&apos; AI-first developer task.</span>
+        <span>Next.js · Gemini · no tracking</span>
       </footer>
 
       <div className={`toast${toast ? " is-visible" : ""}`} role="status" aria-live="polite">
         {toast && (
           <>
-            <CheckIcon width={15} height={15} />
+            <CheckIcon width={13} height={13} />
             {toast}
           </>
         )}
@@ -577,11 +586,11 @@ function CopyButton({
   return (
     <button
       type="button"
-      className={`copy-btn${copied ? " is-copied" : ""}${iconOnly ? " is-icon" : ""}`}
+      className={`mini-btn copy-btn${copied ? " is-copied" : ""}${iconOnly ? " is-icon" : ""}`}
       onClick={() => void handleCopy()}
       aria-label={copied ? copiedLabel : ariaLabel ?? `${label}: ${text.slice(0, 70)}`}
     >
-      {copied ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}
+      {copied ? <CheckIcon width={12} height={12} /> : <CopyIcon width={12} height={12} />}
       {!iconOnly && <span>{copied ? copiedLabel : label}</span>}
     </button>
   );
@@ -615,81 +624,96 @@ function HashtagChip({ tag }: { tag: string }) {
         aria-label={`Copy ${tag}`}
         title="Click to copy"
       >
-        {copied && <CheckIcon width={12} height={12} />}
+        {copied && <CheckIcon width={11} height={11} />}
         <span>{tag}</span>
       </button>
     </li>
   );
 }
 
-function LoadingPanel({ kind, status }: { kind: Kind; status: string }) {
+function EmptySheet({ onPick }: { onPick: (example: Example) => void }) {
   return (
-    <article className="panel loading-panel" role="status" aria-live="polite">
-      <div className="orbit" aria-hidden="true">
-        <span className="orbit-dot" />
-        <MoonIcon width={22} height={22} />
+    <article className="sheet empty-sheet">
+      <div className="sheet-strip">
+        <span>Release sheet</span>
+        <span>Empty</span>
       </div>
-      <p className="loading-title">{status}</p>
-      <p className="loading-sub">
-        Writing titles, a description and hashtags for your {kind === "film" ? "short film" : "song"}.
-      </p>
-      <div className="skeleton" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
+      <div className="sheet-body">
+        <h2 className="sheet-title">A finished YouTube listing.</h2>
+        <p className="sheet-lede">Every sheet comes back with the same four things:</p>
+
+        <dl className="manifest">
+          <div>
+            <dt>6</dt>
+            <dd>
+              <strong>Titles</strong> from six different angles — each one 70 characters or fewer.
+            </dd>
+          </div>
+          <div>
+            <dt>1</dt>
+            <dd>
+              <strong>Description</strong> with a two-line hook, a short story, credit placeholders
+              and a call to action.
+            </dd>
+          </div>
+          <div>
+            <dt>12–15</dt>
+            <dd>
+              <strong>Hashtags</strong>, broad and niche. Copy one at a time or take the lot.
+            </dd>
+          </div>
+          <div>
+            <dt>+2</dt>
+            <dd>
+              <strong>Extras</strong> — a thumbnail concept and a pinned comment.
+            </dd>
+          </div>
+        </dl>
+
+        <div className="examples">
+          <p className="kicker">Or start with one of these</p>
+          <div className="example-list">
+            {EXAMPLES.map((example) => (
+              <button
+                key={example.label}
+                type="button"
+                className="example-btn"
+                onClick={() => onPick(example)}
+                aria-label={`Use example ${example.kind === "song" ? "song" : "short film"}: ${example.topic}`}
+              >
+                <span className="example-kind">{example.kind === "song" ? "Song" : "Film"}</span>
+                <span className="example-label">{example.label}</span>
+                <ArrowIcon width={15} height={15} />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </article>
   );
 }
 
-function EmptyPanel({ onPick }: { onPick: (example: Example) => void }) {
+function LoadingSheet({ kind, status }: { kind: Kind; status: string }) {
   return (
-    <article className="panel empty-panel">
-      <p className="eyebrow eyebrow-small">What you get</p>
-      <h2 className="empty-title">
-        A full release kit, <em>in one pass.</em>
-      </h2>
-      <ul className="feature-grid">
-        <li>
-          <span className="feature-num">01</span>
-          <strong>Six YouTube titles</strong>
-          <p>Curiosity, emotional, searchable, cinematic — different angles, each under 70 characters.</p>
-        </li>
-        <li>
-          <span className="feature-num">02</span>
-          <strong>A ready description</strong>
-          <p>Hook first, then the story, credit placeholders and a call to action.</p>
-        </li>
-        <li>
-          <span className="feature-num">03</span>
-          <strong>12–15 hashtags</strong>
-          <p>Broad and niche tags. Copy the lot in one click, or tap a single tag.</p>
-        </li>
-        <li>
-          <span className="feature-num">04</span>
-          <strong>Two bonus extras</strong>
-          <p>A thumbnail concept and a pinned comment to start the conversation.</p>
-        </li>
-      </ul>
-      <div className="examples">
-        <p className="eyebrow eyebrow-small">No idea yet? Start from a spark</p>
-        <div className="example-list">
-          {EXAMPLES.map((example) => (
-            <button
-              key={example.label}
-              type="button"
-              className="example-btn"
-              onClick={() => onPick(example)}
-              aria-label={`Use example ${example.kind === "song" ? "song" : "short film"}: ${example.topic}`}
-            >
-              <span className={`example-kind${example.kind === "film" ? " is-film" : ""}`}>
-                {example.kind === "song" ? "Song" : "Film"}
-              </span>
-              <span className="example-label">{example.label}</span>
-              <ArrowIcon width={15} height={15} />
-            </button>
-          ))}
+    <article className="sheet loading-sheet" role="status" aria-live="polite">
+      <div className="sheet-strip">
+        <span>Release sheet</span>
+        <span>Drafting</span>
+      </div>
+      <div className="sheet-body loading-body">
+        <p className="kicker">Working</p>
+        <p className="loading-title">
+          {status}
+          <span className="cursor" aria-hidden="true" />
+        </p>
+        <p className="loading-sub">
+          Writing a release kit for your {kind === "film" ? "short film" : "song"}.
+        </p>
+        <div className="type-bars" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
         </div>
       </div>
     </article>
@@ -697,13 +721,13 @@ function EmptyPanel({ onPick }: { onPick: (example: Example) => void }) {
 }
 
 function Block({
-  index,
   title,
+  count,
   action,
   children,
 }: {
-  index: string;
   title: string;
+  count?: string;
   action?: ReactNode;
   children: ReactNode;
 }) {
@@ -711,8 +735,8 @@ function Block({
     <section className="block">
       <div className="block-head">
         <h3>
-          <span className="block-num">{index}</span>
           {title}
+          {count && <span className="block-count">({count})</span>}
         </h3>
         {action}
       </div>
@@ -721,7 +745,7 @@ function Block({
   );
 }
 
-function ResultPanel({
+function ResultSheet({
   result,
   loading,
   onRegenerate,
@@ -734,133 +758,157 @@ function ResultPanel({
 }) {
   const isDemo = result.source === "demo";
   const kindLabel = result.kind === "song" ? "Song" : "Short film";
+  const titleIndex = String(result.titles.length).padStart(2, "0");
+  const tagIndex = String(result.hashtags.length).padStart(2, "0");
 
   return (
-    <article className="panel result-panel" aria-label="Release kit">
-      <header className="result-head">
-        <div className="result-heading">
-          <p className="eyebrow eyebrow-small">
-            {kindLabel}
-            {result.vibe ? ` · ${result.vibe}` : ""}
-          </p>
-          <h2 className="result-topic" title={result.topic}>
-            {result.topic}
-          </h2>
-        </div>
-        <div className="result-controls">
-          <span className={`pill${isDemo ? " pill-demo" : ""}`}>
-            <span className="pill-dot" aria-hidden="true" />
-            {isDemo ? "Demo · sample copy" : `AI · ${result.provider}`}
-          </span>
-          <button type="button" className="ghost-btn" onClick={onRegenerate} disabled={loading}>
-            <RefreshIcon width={14} height={14} />
-            <span>Regenerate</span>
-          </button>
-        </div>
-      </header>
-
-      {isDemo && (
-        <p className="demo-note">
-          <strong>Demo mode:</strong> no AI key is set on this server, so this is sample copy assembled
-          from your topic. Add a key from <code>.env.example</code> and redeploy for real generation.
-        </p>
-      )}
-
-      <Block
-        index="01"
-        title="Titles"
-        action={
-          <CopyButton
-            text={result.titles.join("\n")}
-            label="Copy all"
-            ariaLabel="Copy all titles"
-          />
-        }
-      >
-        <ol className="title-list">
-          {result.titles.map((title, index) => (
-            <li className="title-row" key={`${index}-${title}`}>
-              <span className="title-idx" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <p className="title-text">{title}</p>
-              <span
-                className={`title-count${title.length > 70 ? " is-over" : ""}`}
-                title={title.length > 70 ? "Over YouTube's 70-character title limit" : `${title.length} characters`}
-              >
-                {title.length}
-              </span>
-              <CopyButton text={title} ariaLabel={`Copy title ${index + 1}: ${title}`} />
-            </li>
-          ))}
-        </ol>
-      </Block>
-
-      <Block
-        index="02"
-        title="Description"
-        action={<CopyButton text={result.description} ariaLabel="Copy description" />}
-      >
-        <div className="description-text">{result.description}</div>
-      </Block>
-
-      <Block
-        index="03"
-        title="Hashtags"
-        action={
-          <CopyButton
-            text={result.hashtags.join(" ")}
-            label="Copy all"
-            ariaLabel="Copy all hashtags"
-          />
-        }
-      >
-        <ul className="tag-cloud">
-          {result.hashtags.map((tag) => (
-            <HashtagChip key={tag} tag={tag} />
-          ))}
-        </ul>
-      </Block>
-
-      {(result.thumbnailIdea || result.pinnedComment) && (
-        <Block index="04" title="Go further">
-          <div className="extra-grid">
-            {result.thumbnailIdea && (
-              <div className="extra-card">
-                <div className="extra-head">
-                  <span>Thumbnail idea</span>
-                  <CopyButton
-                    text={result.thumbnailIdea}
-                    iconOnly
-                    ariaLabel="Copy thumbnail idea"
-                  />
-                </div>
-                <p>{result.thumbnailIdea}</p>
-              </div>
-            )}
-            {result.pinnedComment && (
-              <div className="extra-card">
-                <div className="extra-head">
-                  <span>Pinned comment</span>
-                  <CopyButton
-                    text={result.pinnedComment}
-                    iconOnly
-                    ariaLabel="Copy pinned comment"
-                  />
-                </div>
-                <p>{result.pinnedComment}</p>
-              </div>
-            )}
+    <article className="sheet result-sheet" aria-label="Release kit">
+      <div className="sheet-strip">
+        <span>Release sheet</span>
+        <span>{kindLabel}</span>
+      </div>
+      <div className="sheet-body">
+        <header className="result-head">
+          <div className="result-heading">
+            <p className="kicker">
+              {kindLabel}
+              {result.vibe ? ` / ${result.vibe}` : ""}
+            </p>
+            <h2 className="result-topic" title={result.topic}>
+              {result.topic}
+            </h2>
           </div>
-        </Block>
-      )}
+          <div className="result-controls">
+            {isDemo ? (
+              <span className="tag tag-red">Demo copy</span>
+            ) : (
+              <span className="tag">AI · {result.provider}</span>
+            )}
+            <button
+              type="button"
+              className="mini-btn"
+              onClick={onRegenerate}
+              disabled={loading}
+              aria-label="Regenerate — another take"
+            >
+              <RefreshIcon width={12} height={12} />
+              <span>Another take</span>
+            </button>
+          </div>
+        </header>
 
-      <footer className="result-footer">
-        <button type="button" className="kit-btn" onClick={onCopyKit}>
-          <CopyIcon width={16} height={16} />
-          Copy full release kit
-        </button>
-      </footer>
+        {isDemo && (
+          <p className="demo-note">
+            <strong>Demo copy</strong>
+            <span>
+              No AI key is set on this server, so the sheet below is a sample assembled from your
+              topic. Add a key from <code>.env.example</code> and redeploy for the real thing.
+            </span>
+          </p>
+        )}
+
+        <Block
+          title="Titles"
+          count={titleIndex}
+          action={
+            <CopyButton
+              text={result.titles.join("\n")}
+              label="Copy all"
+              ariaLabel="Copy all titles"
+            />
+          }
+        >
+          <ol className="title-list">
+            {result.titles.map((title, index) => (
+              <li className="title-row" key={`${index}-${title}`}>
+                <span className="title-idx" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="title-text">{title}</p>
+                <span
+                  className={`title-count${title.length > 70 ? " is-over" : ""}`}
+                  title={
+                    title.length > 70
+                      ? "Over YouTube's 70-character title limit"
+                      : `${title.length} characters`
+                  }
+                >
+                  {title.length}
+                </span>
+                <CopyButton text={title} ariaLabel={`Copy title ${index + 1}: ${title}`} />
+              </li>
+            ))}
+          </ol>
+        </Block>
+
+        <Block
+          title="Description"
+          action={<CopyButton text={result.description} ariaLabel="Copy description" />}
+        >
+          <div className="doc">{result.description}</div>
+        </Block>
+
+        <Block
+          title="Hashtags"
+          count={tagIndex}
+          action={
+            <CopyButton
+              text={result.hashtags.join(" ")}
+              label="Copy all"
+              ariaLabel="Copy all hashtags"
+            />
+          }
+        >
+          <ul className="tag-cloud">
+            {result.hashtags.map((tag) => (
+              <HashtagChip key={tag} tag={tag} />
+            ))}
+          </ul>
+        </Block>
+
+        {(result.thumbnailIdea || result.pinnedComment) && (
+          <Block title="Extras">
+            <div className="extra-grid">
+              {result.thumbnailIdea && (
+                <div className="extra-card">
+                  <div className="extra-head">
+                    <span>Thumbnail idea</span>
+                    <CopyButton
+                      text={result.thumbnailIdea}
+                      iconOnly
+                      ariaLabel="Copy thumbnail idea"
+                    />
+                  </div>
+                  <p>{result.thumbnailIdea}</p>
+                </div>
+              )}
+              {result.pinnedComment && (
+                <div className="extra-card">
+                  <div className="extra-head">
+                    <span>Pinned comment</span>
+                    <CopyButton
+                      text={result.pinnedComment}
+                      iconOnly
+                      ariaLabel="Copy pinned comment"
+                    />
+                  </div>
+                  <p>{result.pinnedComment}</p>
+                </div>
+              )}
+            </div>
+          </Block>
+        )}
+
+        <footer className="result-footer">
+          <span className="footer-note">
+            {isDemo ? "Sample copy — no key set" : `Drafted with ${result.provider}`}
+          </span>
+          <button type="button" className="kit-btn" onClick={onCopyKit}>
+            <CopyIcon width={13} height={13} />
+            Copy full kit
+          </button>
+        </footer>
+      </div>
     </article>
   );
 }

@@ -1,18 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Anton, Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Instrument_Serif({
+const display = Anton({
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
 });
 
-const sans = Inter({
+const sans = Archivo({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -25,7 +31,7 @@ function siteUrl(): string {
 
 const title = "Idea Machine — release copy for songs & short films";
 const description =
-  "Type a song or short film topic and get six YouTube titles, a ready-to-paste description and hashtags in seconds.";
+  "Type the idea behind your next song or short film and get a ready-to-paste YouTube listing: six titles, a description, hashtags, a thumbnail idea and a pinned comment.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -40,7 +46,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Idea Machine — from a spark to a release.",
+        alt: "Idea Machine — six titles. One description. Every hashtag.",
       },
     ],
   },
@@ -53,13 +59,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0a0f",
-  colorScheme: "dark",
+  themeColor: "#f2eee3",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

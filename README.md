@@ -19,7 +19,11 @@ Built with Next.js (App Router), React, TypeScript and Zod. One page, one server
 
 ### Demo mode
 
-No AI key set? The app still runs so you can click through the whole flow. The API route returns a clearly labelled "Demo mode" sample assembled from your topic by a small deterministic template generator (`lib/demo.ts`), and the UI shows a badge. **Add one API key and it switches to real AI generation automatically.**
+No AI key set? The app still runs so you can click through the whole flow. The API route returns a clearly labelled "Demo copy" sample assembled from your topic by a small deterministic template generator (`lib/demo.ts`), and the sheet carries a demo stamp and note. **Add one API key and it switches to real AI generation automatically.**
+
+## Look and feel
+
+Styled like an in-house print studio's release sheet: warm paper, ink black, vermilion red, condensed poster type (Anton), a plain grotesque (Archivo) and mono labels (IBM Plex Mono), hard rules and offset-ink shadows. It is hand-written CSS with no UI kit or CSS framework, and the OG image in `public/og.png` matches.
 
 ## Run it locally
 
@@ -66,10 +70,10 @@ That's it — the live link is shareable, and the key stays in Vercel's server e
 
 ```
 app/
-  layout.tsx              fonts (Instrument Serif + Inter), metadata
+  layout.tsx              fonts (Anton + Archivo + IBM Plex Mono), metadata
   page.tsx                renders the single-page UI
-  globals.css             hand-written design system (no CSS framework)
-  icon.svg                favicon (crescent moon)
+  globals.css             hand-written print-studio design system (no CSS framework)
+  icon.svg                favicon (red print asterisk)
   api/generate/route.ts   POST /api/generate — the only backend
 components/
   IdeaMachine.tsx         form, loading/empty/result states, history, toasts

@@ -10,7 +10,7 @@ function Svg({ children, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.7}
+      strokeWidth={1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -22,19 +22,14 @@ function Svg({ children, ...props }: IconProps) {
   );
 }
 
-export function MoonIcon(props: IconProps) {
+/** Six-spoke print mark. */
+export function AsteriskIcon(props: IconProps) {
   return (
-    <svg
-      width={18}
-      height={18}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      <path d="M20.6 14.3A8.7 8.7 0 1 1 9.7 3.4a7 7 0 0 0 10.9 10.9Z" />
-    </svg>
+    <Svg strokeWidth={2.4} {...props}>
+      <path d="M12 2.5v19" />
+      <path d="M3.8 7.25 20.2 16.75" />
+      <path d="M20.2 7.25 3.8 16.75" />
+    </Svg>
   );
 }
 
@@ -59,27 +54,10 @@ export function FilmIcon(props: IconProps) {
   );
 }
 
-export function SparkleIcon(props: IconProps) {
-  return (
-    <svg
-      width={18}
-      height={18}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      <path d="M10.5 2.6 12.4 8l5.4 1.9-5.4 1.9-1.9 5.4-1.9-5.4L3.2 9.9 8.6 8Z" />
-      <path d="m18.6 14.4.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9Z" />
-    </svg>
-  );
-}
-
 export function CopyIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <rect x="9" y="9" width="11" height="11" rx="1.5" />
       <path d="M5 15V5a2 2 0 0 1 2-2h10" />
     </Svg>
   );
@@ -87,7 +65,7 @@ export function CopyIcon(props: IconProps) {
 
 export function CheckIcon(props: IconProps) {
   return (
-    <Svg {...props}>
+    <Svg strokeWidth={2.2} {...props}>
       <path d="m4.5 12.5 4.8 4.8L19.5 6.8" />
     </Svg>
   );
@@ -109,15 +87,6 @@ export function ArrowIcon(props: IconProps) {
     <Svg {...props}>
       <path d="M5 12h14" />
       <path d="m13 6 6 6-6 6" />
-    </Svg>
-  );
-}
-
-export function ClockIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
     </Svg>
   );
 }

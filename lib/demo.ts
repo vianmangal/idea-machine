@@ -56,12 +56,17 @@ function smartTitleCase(value: string): string {
     .join(" ");
 }
 
+const TRAILING_CONNECTOR =
+  /\s+(?:a|an|the|and|or|but|of|to|in|on|for|with|that|who|is|are|was|were|be|as|at|by|from|it|its|this|after|before|about)$/i;
+
 function clip(value: string, max: number): string {
   const clean = value.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean.replace(/[.,;:!?-]+$/, "");
   const cut = clean.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(" ");
-  return `${(lastSpace > max * 0.55 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.\s-]+$/, "")}…`;
+  let head = (lastSpace > max * 0.55 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.\s-]+$/, "");
+  head = head.replace(TRAILING_CONNECTOR, "").replace(/[,;:.\s-]+$/, "");
+  return `${head}…`;
 }
 
 export function buildDemoResult(input: GenerateRequest): IdeaResult {
@@ -79,8 +84,8 @@ export function buildDemoResult(input: GenerateRequest): IdeaResult {
   const key = smartTitleCase(keySource);
   const lower = topic.charAt(0).toLowerCase() + topic.slice(1);
   const topicProse = lower.length > 140 ? clip(lower, 140) : lower;
-  const shortLower = clip(lower, 40).toLowerCase();
-  const shortTitle = clip(smartTitleCase(topic), 44);
+  const shortLower = clip(lower, 44);
+  const shortTitle = clip(key, 44);
 
   const rng = mulberry32(hashString(`${topic}|${kind}|${vibe}|${input.variation}`));
   const offset = input.variation > 0 ? Math.floor(rng() * 6) + 1 : 0;
@@ -95,7 +100,7 @@ export function buildDemoResult(input: GenerateRequest): IdeaResult {
   ];
   const filmTitles = [
     `${key} — A Short Film`,
-    `"${shortTitle}" | Short Film`,
+    `Short Film | ${shortTitle}`,
     `A ${vibe.toLowerCase()} short film about ${shortLower}`,
     `Watch this ${vibe.toLowerCase()} short film: ${key}`,
     `${key} (Short Film)`,
